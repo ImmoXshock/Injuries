@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Injuries Beaming</title>
+  <style>
+    :root {
+      --bg: #090202;
+      --bg2: #140404;
+      --panel: rgba(26, 6, 6, 0.88);
+      --panel-border: rgba(255, 45, 45, 0.2);
+      --text: #f5eaea;
+      --muted: #b99a9a;
+      --red: #ff2336;
+      --red-soft: rgba(255, 35, 54, 0.18);
+      --red-glow: 0 0 12px rgba(255, 35, 54, 0.65), 0 0 40px rgba(255, 35, 54, 0.2);
+      --radius: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: Inter, Arial, sans-serif;
+      background:
+        linear-gradient(rgba(255, 32, 32, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 32, 32, 0.08) 1px, transparent 1px),
+        radial-gradient(circle at top, #1a0505 0%, #090202 60%);
+      background-size: 60px 60px, 60px 60px, cover;
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      cursor: default;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(255, 0, 0, 0.22), transparent 12%),
+        radial-gradient(circle at 85% 20%, rgba(255, 0, 0, 0.08), transparent 15%);
+      z-index: 0;
+    }
+
+    .rain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .drop {
+      position: absolute;
+      width: 2px;
+      height: 28px;
+      background: linear-gradient(to bottom, rgba(255, 40, 40, 0), rgba(255, 40, 40, 0.9));
+      opacity: 0.45;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      from {
+        transform: translateY(-120px);
+      }
+      to {
+        transform: translateY(110vh);
+      }
+    }
+
+    .container {
+      width: min(1200px, calc(100% - 32px));
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+      padding: 28px 0 56px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .join-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      border: 1px solid rgba(255, 40, 40, 0.35);
+      background: rgba(40, 8, 8, 0.7);
+      padding: 14px 22px;
+      border-radius: 999px;
+      font-weight: 700;
+      transition: 0.25s ease;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.02);
+    }
+
+    .join-btn:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 40, 40, 0.7);
+      box-shadow: var(--red-glow);
+    }
+
+    .hero {
+      text-align: center;
+      padding: 20px 0 40px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(48px, 9vw, 100px);
+      line-height: 1;
+      color: var(--red);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      text-shadow: 0 0 14px rgba(255, 31, 54, 0.9), 0 0 42px rgba(255, 31, 54, 0.35);
+    }
+
+    .hero p {
+      margin: 24px auto 0;
+      max-width: 820px;
+      font-size: clamp(18px, 2vw, 24px);
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(280px, 1fr));
+      gap: 28px;
+      margin-top: 26px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.01);
+      backdrop-filter: blur(4px);
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 22px;
+    }
+
+    .panel-title .icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(255, 30, 50, 0.12);
+      display: grid;
+      place-items: center;
+      color: var(--red);
+      box-shadow: inset 0 0 20px rgba(255, 20, 20, 0.15);
+      font-size: 22px;
+    }
+
+    .card-list {
+      display: grid;
+      gap: 18px;
+    }
+
+    .card,
+    .card-button {
+      width: 100%;
+      text-decoration: none;
+      color: inherit;
+      background: rgba(29, 7, 7, 0.88);
+      border: 1px solid rgba(255, 48, 48, 0.28);
+      border-radius: 22px;
+      padding: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      cursor: pointer;
+    }
+
+    .card-button {
+      appearance: none;
+      text-align: left;
+      font: inherit;
+    }
+
+    .card:hover,
+    .card-button:hover {
+      transform: translateY(-3px);
+      border-color: rgba(255, 48, 48, 0.65);
+      box-shadow: 0 0 24px rgba(255, 20, 20, 0.12);
+    }
+
+    .card-main {
+      min-width: 0;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      font-size: 14px;
+      color: var(--red);
+      border: 1px solid rgba(255, 40, 40, 0.35);
+      background: rgba(255, 20, 20, 0.08);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .card-desc {
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.45;
+    }
+
+    .arrow {
+      color: #d8b6b6;
+      font-size: 26px;
+      line-height: 1;
+      padding-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 20px;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-box {
+      width: min(980px, 100%);
+      max-height: 90vh;
+      overflow: auto;
+      background: #120404;
+      border: 1px solid rgba(255, 40, 40, 0.35);
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: 0 0 40px rgba(255, 0, 0, 0.18);
+    }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .modal-top h2 {
+      margin: 0;
+      color: var(--red);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      text-shadow: 0 0 12px rgba(255, 31, 54, 0.7);
+      font-size: clamp(30px, 5vw, 56px);
+    }
+
+    .close-btn {
+      border: 1px solid rgba(255, 40, 40, 0.35);
+      background: rgba(40, 8, 8, 0.8);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .modal-sub {
+      text-align: center;
+      color: var(--muted);
+      letter-spacing: 6px;
+      margin: 8px 0 28px;
+      text-transform: uppercase;
+      font-size: 14px;
+    }
+
+    .link-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(180px, 1fr));
+      gap: 18px;
+    }
+
+    .link-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      text-decoration: none;
+      color: var(--text);
+      padding: 24px;
+      background: rgba(29, 7, 7, 0.88);
+      border: 1px solid rgba(255, 48, 48, 0.28);
+      border-radius: 20px;
+      min-height: 82px;
+      transition: 0.2s ease;
+    }
+
+    .link-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 48, 48, 0.7);
+      box-shadow: 0 0 24px rgba(255, 20, 20, 0.1);
+    }
+
+    .trail {
+      position: fixed;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      pointer-events: none;
+      background: radial-gradient(circle, rgba(255,60,60,0.95) 0%, rgba(255,20,20,0.5) 45%, rgba(255,20,20,0) 75%);
+      box-shadow: 0 0 12px rgba(255, 0, 0, 0.8), 0 0 24px rgba(255, 0, 0, 0.35);
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      animation: fadeTrail 0.7s linear forwards;
+    }
+
+    @keyframes fadeTrail {
+      to {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.2);
+      }
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .link-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero p {
+        padding: 0 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="rain" id="rain"></div>
+
+  <div class="container">
+    <div class="topbar">
+      <a class="join-btn" href="[discord.gg](https://discord.gg/wsQXYNpuAF)" target="_blank" rel="noopener noreferrer">
+        <span>💬</span>
+        <span>Join Server</span>
+      </a>
+    </div>
+
+    <section class="hero">
+      <h1>Injuries Beaming</h1>
+      <p>Your trusted hub for premium resources, tools, and guides. Everything you need in one place.</p>
+    </section>
+
+    <section class="grid">
+      <div class="panel">
+        <div class="panel-title">
+          <div class="icon">🌐</div>
+          <div>Sites</div>
+        </div>
+
+        <div class="card-list">
+          <a class="card" href="[logged.tg](https://www.logged.tg/auth/injuriesbeamingz)" target="_blank" rel="noopener noreferrer">
+            <div class="card-main">
+              <div class="card-title">
+                <span>Injuries</span>
+                <span class="badge">Recommended</span>
+              </div>
+              <div class="card-desc">Advanced platform for data analysis and insights</div>
+            </div>
+            <div class="arrow">↗</div>
+          </a>
+
+          <a class="card" href="[app.beamers.si](https://app.beamers.si/u/SplunkBeaming)" target="_blank" rel="noopener noreferrer">
+            <div class="card-main">
+              <div class="card-title">
+                <span>Splunk</span>
+              </div>
+              <div class="card-desc">Backup site</div>
+            </div>
+            <div class="arrow">↗</div>
+          </a>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <div class="icon">🛠</div>
+          <div>Tools</div>
+        </div>
+
+        <div class="card-list">
+          <div class="card" style="opacity:0.65; cursor:not-allowed;">
+            <div class="card-main">
+              <div class="card-title">
+                <span>Tools</span>
+              </div>
+              <div class="card-desc">Custom utility section</div>
+            </div>
+            <div class="arrow">-</div>
+          </div>
+
+          <button class="card-button" id="linkHiderBtn" type="button">
+            <div class="card-main">
+              <div class="card-title">
+                <span>Link Hider</span>
+              </div>
+              <div class="card-desc">Open the hyperlink site popup</div>
+            </div>
+            <div class="arrow">↗</div>
+          </button>
+
+          <a class="card" href="[discord.gg](https://discord.gg/wsQXYNpuAF)" target="_blank" rel="noopener noreferrer">
+            <div class="card-main">
+              <div class="card-title">
+                <span>Join our Discord for Methods</span>
+              </div>
+              <div class="card-desc">Get exclusive methods and guides in our server</div>
+            </div>
+            <div class="arrow">↗</div>
+          </a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal" id="linkModal" aria-hidden="true">
+    <div class="modal-box">
+      <div class="modal-top">
+        <h2>Link Hider</h2>
+        <button class="close-btn" id="closeModal" type="button">Close</button>
+      </div>
+
+      <div class="modal-sub">Hyperlink Site</div>
+
+      <div class="link-grid">
+        <a class="link-card" href="[shorturl.asia](https://shorturl.asia)" target="_blank" rel="noopener noreferrer">
+          <span>shorturl.asia</span>
+          <span class="badge">Recommended</span>
+        </a>
+        <a class="link-card" href="[is.gd](https://is.gd)" target="_blank" rel="noopener noreferrer"><span>is.gd</span><span>↗</span></a>
+        <a class="link-card" href="[tinyurl.com](https://tinyurl.com)" target="_blank" rel="noopener noreferrer"><span>TinyURL</span><span>↗</span></a>
+        <a class="link-card" href="[bitly.com](https://bitly.com)" target="_blank" rel="noopener noreferrer"><span>Bit.ly</span><span>↗</span></a>
+        <a class="link-card" href="[rebrandly.com](https://rebrandly.com)" target="_blank" rel="noopener noreferrer"><span>Rebrand.ly</span><span>↗</span></a>
+        <a class="link-card" href="[cutt.ly](https://cutt.ly)" target="_blank" rel="noopener noreferrer"><span>Cutt.ly</span><span>↗</span></a>
+        <a class="link-card" href="[tiny.cc](https://tiny.cc)" target="_blank" rel="noopener noreferrer"><span>tiny.cc</span><span>↗</span></a>
+        <a class="link-card" href="[t2m.io](https://t2m.io)" target="_blank" rel="noopener noreferrer"><span>t2m.io</span><span>↗</span></a>
+        <a class="link-card" href="[v.gd](https://v.gd)" target="_blank" rel="noopener noreferrer"><span>v.gd</span><span>↗</span></a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const rain = document.getElementById("rain");
+
+    for (let i = 0; i < 70; i++) {
+      const drop = document.createElement("div");
+      drop.className = "drop";
+      drop.style.left = Math.random() * 100 + "vw";
+      drop.style.top = Math.random() * -100 + "vh";
+      drop.style.height = 16 + Math.random() * 36 + "px";
+      drop.style.animationDuration = 1.8 + Math.random() * 3 + "s";
+      drop.style.animationDelay = Math.random() * 4 + "s";
+      rain.appendChild(drop);
+    }
+
+    const linkHiderBtn = document.getElementById("linkHiderBtn");
+    const linkModal = document.getElementById("linkModal");
+    const closeModal = document.getElementById("closeModal");
+
+    linkHiderBtn.addEventListener("click", () => {
+      linkModal.classList.add("active");
+      linkModal.setAttribute("aria-hidden", "false");
+    });
+
+    closeModal.addEventListener("click", () => {
+      linkModal.classList.remove("active");
+      linkModal.setAttribute("aria-hidden", "true");
+    });
+
+    linkModal.addEventListener("click", (e) => {
+      if (e.target === linkModal) {
+        linkModal.classList.remove("active");
+        linkModal.setAttribute("aria-hidden", "true");
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        linkModal.classList.remove("active");
+        linkModal.setAttribute("aria-hidden", "true");
+      }
+    });
+
+    let lastTrailTime = 0;
+    document.addEventListener("mousemove", (e) => {
+      const now = Date.now();
+      if (now - lastTrailTime < 12) return;
+      lastTrailTime = now;
+
+      const trail = document.createElement("div");
+      trail.className = "trail";
+      trail.style.left = e.clientX + "px";
+      trail.style.top = e.clientY + "px";
+      document.body.appendChild(trail);
+
+      setTimeout(() => {
+        trail.remove();
+      }, 700);
+    });
+  </script>
+</body>
+</html>
